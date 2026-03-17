@@ -18,7 +18,7 @@ type Config struct{
 type cliCommand struct{
 	Name		string
 	Description string
-	Callback	func(*Config) error
+	Callback	func(*Config, ...string) error
 }
 
 
@@ -44,6 +44,11 @@ func getCliCommands() map[string]cliCommand {
 			Description: 	"Displays the names of previous 20 location area",
 			Callback:		displayPrevLocations,	
 		},
+		"explore": {
+			Name:			"explore",
+			Description: 	"explore <area_name>. Explores the area and find pokemons",
+			Callback:		exploreArea,	
+		},
 		"test": {
 			Name: "test",
 			Description: "test",
@@ -54,7 +59,7 @@ func getCliCommands() map[string]cliCommand {
 	return cliCommands
 }
 
-func test(c *Config) error {
+func test(c *Config, p ...string) error {
 	fmt.Println("===== Currrent Cache =====")
 	c.Cache.PrintCache()
 	
@@ -63,7 +68,12 @@ func test(c *Config) error {
 
 }
 
-func displayLocations(c *Config) error{
+func exploreArea(c *Config, p ...string) error {
+	
+	return nil
+}
+
+func displayLocations(c *Config, p ...string) error{
 	//Default Url
 	url := "https://pokeapi.co/api/v2/location-area/?limit=20"
 
@@ -87,7 +97,7 @@ func displayLocations(c *Config) error{
 	return nil
 }
 
-func displayPrevLocations(c *Config) error {
+func displayPrevLocations(c *Config, p ...string) error {
 	url := c.Previous
 	if url == "" {
 		fmt.Println("No more place to go back. You are on the first page of the map.")
@@ -110,7 +120,7 @@ func displayPrevLocations(c *Config) error {
 }
 
 
-func displayHelp(*Config) error {
+func displayHelp(c *Config, p ...string) error {
 	fmt.Printf(`
 Welcome to the Pokedex!
 Usage:
@@ -134,7 +144,7 @@ func cleanInput(text string) []string {
 	return result
 }
 
-func commandExit(*Config) error {
+func commandExit(c *Config, p ...string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
