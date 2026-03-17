@@ -6,21 +6,11 @@ import (
 	"strings"
 
 	"github.com/shinhan-dev/pokedex-go/internal/pokeapi"
-	"github.com/shinhan-dev/pokedex-go/internal/pokecache"
+	"github.com/shinhan-dev/pokedex-go/internal/sharedtypes"
 )
 
-
-type Config struct{
-	Next		string
-	Previous	string
-	Cache		*pokecache.Cache
-}
-type cliCommand struct{
-	Name		string
-	Description string
-	Callback	func(*Config, ...string) error
-}
-
+type cliCommand = sharedtypes.CliCommand
+type config = sharedtypes.Config
 
 func getCliCommands() map[string]cliCommand {
 	cliCommands := map[string]cliCommand{
@@ -37,7 +27,7 @@ func getCliCommands() map[string]cliCommand {
 		"map": {
 			Name:			"map",
 			Description: 	"Displays the names of 20 location area",
-			Callback:		displayLocations,	
+			Callback:		displayNextLocations,	
 		},
 		"mapb": {
 			Name:			"mapb",
@@ -59,7 +49,7 @@ func getCliCommands() map[string]cliCommand {
 	return cliCommands
 }
 
-func test(c *Config, p ...string) error {
+func test(c *config, p ...string) error {
 	fmt.Println("===== Currrent Cache =====")
 	c.Cache.PrintCache()
 	
@@ -68,63 +58,57 @@ func test(c *Config, p ...string) error {
 
 }
 
-func exploreArea(c *Config, p ...string) error {
-	if len(p) == 0 {
+func exploreArea(c *config, p ...string) error {
+	if len(p) == 1 {
 		fmt.Println("Please add area name. e.g. explore canalave-city-area")
 		return nil
+	}
+	if len(p) > 2 {
+		fmt.Println("Please use only one word. e.g. explore canalave-city-area")
+		return nil
+		
+	}
+
+	url := "https://pokeapi.co/api/v2/location-area/" + p[1]
+
+	fmt.Println(url)
+	
+
+	
+	return nil
+}
+
+func displayNextLocations(c *config, p ...string) error{
+
+	results, err := pokeapi.GetNextMap(c)
+	if err != nil {
+		fmt.Errorf("[Error] fail to get the map: %w\n", err)
+		return err
+	}
+
+	for _, item := range results {
+		fmt.Println(item.Name)
+	}
+
+	return nil
+}
+
+func displayPrevLocations(c *config, p ...string) error {
+	results, err := pokeapi.GetPreviousMap(c)
+	if err != nil {
+		fmt.Errorf("[Error] fail to get the map: %w\n", err)
+		return err
+	}
+
+	for _, item := range results {
+		fmt.Println(item.Name)
 	}
 	
 	return nil
 }
 
-func displayLocations(c *Config, p ...string) error{
-	//Default Url
-	url := "https://pokeapi.co/api/v2/location-area/?limit=20"
 
-	if c.Next != "" {
-		url = c.Next
-	}
-
-	res, err := pokeapi.GetPokeMaps(url, c.Cache)
-	if err != nil {
-		fmt.Errorf("[Error] fail to get response: %w\n", err)
-		return err
-	}
-
-	for _, item := range res.Results {
-		fmt.Println(item.Name)
-	}
-
-	c.Next = res.Next
-	c.Previous = res.Previous
-
-	return nil
-}
-
-func displayPrevLocations(c *Config, p ...string) error {
-	url := c.Previous
-	if url == "" {
-		fmt.Println("No more place to go back. You are on the first page of the map.")
-		return nil
-	}
-	res, err := pokeapi.GetPokeMaps(url, c.Cache)
-	if err != nil {
-		fmt.Errorf("[Error] fail to get response: %w\n", err)
-		return err
-	}
-
-	for _, item := range res.Results {
-		fmt.Println(item.Name)
-	}
-
-	c.Next = res.Next
-	c.Previous = res.Previous
-	return nil
-
-}
-
-
-func displayHelp(c *Config, p ...string) error {
+func displayHelp(c *config, p ...string) error {
 	fmt.Printf(`
 Welcome to the Pokedex!
 Usage:
@@ -148,7 +132,7 @@ func cleanInput(text string) []string {
 	return result
 }
 
-func commandExit(c *Config, p ...string) error {
+func commandExit(c *config, p ...string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil

@@ -7,17 +7,20 @@ import (
 	"net/http"
 
 	"github.com/shinhan-dev/pokedex-go/internal/pokecache"
+	"github.com/shinhan-dev/pokedex-go/internal/sharedtypes"
 )
 
 type mapResponse struct {
 	Count    int    `json:"count"`
 	Next     string `json:"next"`
 	Previous string  `json:"previous"`
-	Results  []struct {
-		Name string `json:"name"`
-		URL  string `json:"url"`
-	} `json:"results"`
+	Results  mapResult `json:"results"`
 }
+type mapResult []struct {
+	Name string `json:"name"`
+	URL  string `json:"url"`
+}
+
 
 type locationResponse struct {
 	EncounterMethodRates []struct {
@@ -73,7 +76,8 @@ type locationResponse struct {
 }
 
 
-
+type config = sharedtypes.Config
+type cache = pokecache.Cache
 
 
 // Receive url,
@@ -88,18 +92,52 @@ type locationResponse struct {
 
 // }
 
-func GetPokeLocation(url string, c *pokecache.Cache) (locationResponse, error){
+func GetPokeLocation(url string, c *cache) (locationResponse, error){
 	return fetchData[locationResponse](url, c)
 }
 
-func GetPokeMaps(url string, c *pokecache.Cache) (mapResponse, error){
-	return fetchData[mapResponse](url, c)
+
+func GetNextMap(c *config) (mapResult, error){
+	url := "https://pokeapi.co/api/v2/location-area/?limit=20"
+	if c.Next != "" {
+		url = c.Next
+	}
+
+	res, err := fetchData[mapResponse](url, c.Cache)
+	if err != nil {
+		fmt.Errorf("[Error] fail to fetch data: %w\n", err)
+		return nil, err
+	}
+
+	c.Next = res.Next
+	c.Previous = res.Previous
+
+	return res.Results, nil
 }
+
+func GetPreviousMap(c *config) (mapResult, error){
+	url := c.Previous
+	if url == "" {
+		fmt.Println("No more place to go back. You are on the first page of the map.")
+		return nil, nil
+	}
+
+	res, err := fetchData[mapResponse](url, c.Cache)
+	if err != nil {
+		fmt.Errorf("[Error] fail to fetch data: %w\n", err)
+		return nil, err
+	}
+	c.Next = res.Next
+	c.Previous = res.Previous
+
+	return res.Results, nil
+}
+
 
 
 // Receive url,
 // return response struct
-func fetchData[T any](url string, c *pokecache.Cache) (T, error) {
+func fetchData[T any](url string, c *cache) (T, error) {
 	var response T
 
 	cachedBytes, ok := c.Get(url)
