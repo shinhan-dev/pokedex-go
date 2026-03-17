@@ -17,7 +17,7 @@ func main() {
 	cliCommands := getCliCommands()
 
 	config := &Config{};
-	config.Cache = pokecache.NewCache(time.Second * 10)
+	config.Cache = pokecache.NewCache(time.Second * 120)
 
 	scanner := bufio.NewScanner(os.Stdin)
 	for {

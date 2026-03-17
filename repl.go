@@ -69,6 +69,10 @@ func test(c *Config, p ...string) error {
 }
 
 func exploreArea(c *Config, p ...string) error {
+	if len(p) == 0 {
+		fmt.Println("Please add area name. e.g. explore canalave-city-area")
+		return nil
+	}
 	
 	return nil
 }
@@ -81,7 +85,7 @@ func displayLocations(c *Config, p ...string) error{
 		url = c.Next
 	}
 
-	res, err := pokeapi.GetPokeLocations(url, c.Cache)
+	res, err := pokeapi.GetPokeMaps(url, c.Cache)
 	if err != nil {
 		fmt.Errorf("[Error] fail to get response: %w\n", err)
 		return err
@@ -103,7 +107,7 @@ func displayPrevLocations(c *Config, p ...string) error {
 		fmt.Println("No more place to go back. You are on the first page of the map.")
 		return nil
 	}
-	res, err := pokeapi.GetPokeLocations(url, c.Cache)
+	res, err := pokeapi.GetPokeMaps(url, c.Cache)
 	if err != nil {
 		fmt.Errorf("[Error] fail to get response: %w\n", err)
 		return err
