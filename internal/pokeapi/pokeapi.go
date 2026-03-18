@@ -75,6 +75,11 @@ type locationResponse struct {
 	} `json:"pokemon_encounters"`
 }
 
+type pokemonResult []struct{
+	Name string `json:"name"`
+	URL  string `json:"url"`
+}
+
 
 type config = sharedtypes.Config
 type cache = pokecache.Cache
@@ -92,10 +97,28 @@ type cache = pokecache.Cache
 
 // }
 
-func GetPokeLocation(url string, c *cache) (locationResponse, error){
-	return fetchData[locationResponse](url, c)
-}
+func GetPokemons(c *config, path string) (pokemonResult, error) {
 
+	result := pokemonResult{}
+
+
+	if path == "" {
+		return nil, nil
+	}
+	url := "https://pokeapi.co/api/v2/location-area/" + path
+	res, err :=	fetchData[locationResponse](url, c.Cache)
+	if err != nil {
+		fmt.Errorf("[Error] fail to get pokemons: %v", err)
+		return nil, err
+	}
+
+	for _, v := range res.PokemonEncounters {
+		result = append(result, v.Pokemon)
+	}
+
+	return result, nil
+
+}
 
 func GetNextMap(c *config) (mapResult, error){
 	url := "https://pokeapi.co/api/v2/location-area/?limit=20"
@@ -124,7 +147,6 @@ func GetPreviousMap(c *config) (mapResult, error){
 
 	res, err := fetchData[mapResponse](url, c.Cache)
 	if err != nil {
-		fmt.Errorf("[Error] fail to fetch data: %w\n", err)
 		return nil, err
 	}
 	c.Next = res.Next
@@ -154,7 +176,7 @@ func fetchData[T any](url string, c *cache) (T, error) {
 		fmt.Errorf("[Error] fail to get response: %w", err)
 		return response, err
 	}
-
+	
 	bodyBytes, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return response, err

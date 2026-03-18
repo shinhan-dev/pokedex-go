@@ -60,20 +60,29 @@ func test(c *config, p ...string) error {
 
 func exploreArea(c *config, p ...string) error {
 	if len(p) == 1 {
-		fmt.Println("Please add area name. e.g. explore canalave-city-area")
+		fmt.Println(" - Usage: explore <area-name> e.g. explore canalave-city-area")
 		return nil
 	}
 	if len(p) > 2 {
-		fmt.Println("Please use only one word. e.g. explore canalave-city-area")
+		fmt.Println(" - It takes only one area name.")
 		return nil
-		
 	}
 
-	url := "https://pokeapi.co/api/v2/location-area/" + p[1]
+	fmt.Println("Exploring pastoria-city-area...")
 
-	fmt.Println(url)
+	first_param := p[1] 
+	pokemons, err := pokeapi.GetPokemons(c, first_param)
+	if err != nil {
+		fmt.Errorf("[Error] fail to get pokemons: %w", err)
+		return err
+	}
+
+	fmt.Println("Found Pokemon:")
+	for _, v := range pokemons {
+		fmt.Printf(" - %s\n", v.Name)
+	}
+
 	
-
 	
 	return nil
 }
@@ -103,7 +112,7 @@ func displayPrevLocations(c *config, p ...string) error {
 	for _, item := range results {
 		fmt.Println(item.Name)
 	}
-	
+
 	return nil
 }
 
