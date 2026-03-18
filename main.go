@@ -14,7 +14,6 @@ import (
 
 func main() {
 
-
 	cliCommands := getCliCommands()
 
 	config := &sharedtypes.Config{};

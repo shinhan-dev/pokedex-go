@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"net/http"
 
 	"github.com/shinhan-dev/pokedex-go/internal/pokecache"
@@ -55,24 +56,33 @@ type locationResponse struct {
 			Name string `json:"name"`
 			URL  string `json:"url"`
 		} `json:"pokemon"`
-		VersionDetails []struct {
-			EncounterDetails []struct {
-				Chance          int   `json:"chance"`
-				ConditionValues []any `json:"condition_values"`
-				MaxLevel        int   `json:"max_level"`
-				Method          struct {
-					Name string `json:"name"`
-					URL  string `json:"url"`
-				} `json:"method"`
-				MinLevel int `json:"min_level"`
-			} `json:"encounter_details"`
-			MaxChance int `json:"max_chance"`
-			Version   struct {
-				Name string `json:"name"`
-				URL  string `json:"url"`
-			} `json:"version"`
-		} `json:"version_details"`
 	} `json:"pokemon_encounters"`
+}
+
+type Pokemon struct {
+	ID            int    `json:"id"`
+	Name          string `json:"name"`
+	Order         int    `json:"order"`
+	BaseExperience int `json:"base_experience"`
+	Height    int `json:"height"`
+	Weight int `json:"weight"`
+	Stats []struct {
+		BaseStat int `json:"base_stat"`
+		Effort   int `json:"effort"`
+		Stat     struct {
+			Name string `json:"name"`
+			URL  string `json:"url"`
+		} `json:"stat"`
+	} `json:"stats"`
+	Types []struct {
+		Slot int `json:"slot"`
+		Type struct {
+			Name string `json:"name"`
+			URL  string `json:"url"`
+		} `json:"type"`
+	} `json:"types"`
+	IsDefault              bool   `json:"is_default"`
+	LocationAreaEncounters string `json:"location_area_encounters"`
 }
 
 type pokemonResult []struct{
@@ -85,17 +95,42 @@ type config = sharedtypes.Config
 type cache = pokecache.Cache
 
 
-// Receive url,
-// return response struct
+func CatchPokemon(c *config, p string) (catch bool, err error) {
+	pokemon, err := getPokemon(c,p)
+	if err != nil {
+		fmt.Errorf("[Error] %v", err)
+		return false, err
+	}
+	
+	const maxRoll = 500
+	variance := rand.IntN(150) + 100
+	difficulty := pokemon.BaseExperience + variance
+	playerRoll := rand.IntN(maxRoll)
 
-// func GetPokemons(url string, c *pokecache.Cache) {
-// 	var response areaResponse
+	if playerRoll >= difficulty || playerRoll > 480 {
+		catch = true
+		AddToPokeDex(pokemon)
+	}
 
-// 	resp, err := http.Get(url)
+	return catch, nil
+}
 
 
+func getPokemon(c *config, p string) (Pokemon, error) {
 
-// }
+	url := "https://pokeapi.co/api/v2/pokemon/" + p
+
+	res, err := fetchData[Pokemon](url, c.Cache)
+	if err != nil {
+		fmt.Errorf("[Error] %v", err)
+		return res , err
+	}
+
+
+	return res, nil
+
+}
+
 
 func GetPokemons(c *config, path string) (pokemonResult, error) {
 
@@ -176,7 +211,7 @@ func fetchData[T any](url string, c *cache) (T, error) {
 		fmt.Errorf("[Error] fail to get response: %w", err)
 		return response, err
 	}
-	
+
 	bodyBytes, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return response, err

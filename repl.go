@@ -39,6 +39,11 @@ func getCliCommands() map[string]cliCommand {
 			Description: 	"explore <area_name>. Explores the area and find pokemons",
 			Callback:		exploreArea,	
 		},
+		"catch": {
+			Name: "catch",
+			Description: "catch <pokemon_name>. Catch the pokemon.",
+			Callback: catch,
+		},
 		"test": {
 			Name: "test",
 			Description: "test",
@@ -52,10 +57,43 @@ func getCliCommands() map[string]cliCommand {
 func test(c *config, p ...string) error {
 	fmt.Println("===== Currrent Cache =====")
 	c.Cache.PrintCache()
+
+	pokeapi.PrintPokeDex()
 	
+
 
 	return nil
 
+}
+
+func catch(c *config, p ...string) error {
+	if len(p) == 1 {
+		fmt.Println(" - Usage: catch <pokemon-name> e.g. catch pikachu")
+		return nil
+	}
+	if len(p) > 2 {
+		fmt.Println(" - It takes only one pokemon name.")
+		return nil
+	}
+
+	pokemon := p[1]
+
+	fmt.Printf("Throwing a Pokeball at %v...\n", pokemon)
+	ok, err := pokeapi.CatchPokemon(c, pokemon)
+	if err != nil {
+		fmt.Errorf("[Error] Something went wrong")
+		return err
+	}
+	
+	switch ok{
+	case false:
+		fmt.Printf("%v escaped!\n", pokemon)
+	case true:
+		fmt.Printf("%v was caught!\n", pokemon)
+
+	}
+
+	return nil
 }
 
 func exploreArea(c *config, p ...string) error {
