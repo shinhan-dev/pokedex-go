@@ -44,6 +44,11 @@ func getCliCommands() map[string]cliCommand {
 			Description: "catch <pokemon_name>. Catch the pokemon.",
 			Callback: catch,
 		},
+		"inspect": {
+			Name: "inspect",
+			Description: "inspect <pokemon_name>. Inspect the pokemon.",
+			Callback: inspect,
+		},
 		"test": {
 			Name: "test",
 			Description: "test",
@@ -59,11 +64,27 @@ func test(c *config, p ...string) error {
 	c.Cache.PrintCache()
 
 	pokeapi.PrintPokeDex()
-	
 
 
 	return nil
 
+}
+
+
+
+func inspect(c *config, p ...string) error {
+	ok := checkParameter(p, paramStrings{
+		noparam: " - Usage: inspect <pokemon-name> e.g. inspect pikachu",
+		toomany: " - It takes only one pokemon name.",
+	})
+	if !ok {
+		return nil
+	}
+
+	pokeapi.PrintInspectPokemon(p[1])
+
+
+	return nil
 }
 
 
