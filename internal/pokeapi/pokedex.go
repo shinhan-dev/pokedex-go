@@ -13,9 +13,9 @@ var mu = sync.Mutex{}
 func PrintPokeDex() {
 	mu.Lock()
 	defer mu.Unlock()
-	fmt.Println("Pokedex List:")
+	fmt.Println("Your Pokedex:")
 	for _, pokemon := range pokedex {
-		fmt.Printf(" %v - %v\n", pokemon.ID, pokemon.Name)
+		fmt.Printf(" - %v\n", pokemon.Name)
 	}
 }
 

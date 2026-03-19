@@ -49,6 +49,11 @@ func getCliCommands() map[string]cliCommand {
 			Description: "inspect <pokemon_name>. Inspect the pokemon.",
 			Callback: inspect,
 		},
+		"pokedex": {
+			Name: "pokedex",
+			Description: "Display the list of pokemons in Pokedex.",
+			Callback: displayPokedex,
+		},
 		"test": {
 			Name: "test",
 			Description: "test",
@@ -63,11 +68,16 @@ func test(c *config, p ...string) error {
 	fmt.Println("===== Currrent Cache =====")
 	c.Cache.PrintCache()
 
-	pokeapi.PrintPokeDex()
+	
 
 
 	return nil
 
+}
+
+func displayPokedex(c *config, p ...string) error {
+	pokeapi.PrintPokeDex()
+	return nil
 }
 
 
@@ -80,10 +90,7 @@ func inspect(c *config, p ...string) error {
 	if !ok {
 		return nil
 	}
-
 	pokeapi.PrintInspectPokemon(p[1])
-
-
 	return nil
 }
 
@@ -105,7 +112,6 @@ func catch(c *config, p ...string) error {
 		fmt.Errorf("[Error] Something went wrong")
 		return err
 	}
-	
 	switch ok{
 	case false:
 		fmt.Printf("%v escaped!\n", pokemon)
@@ -113,7 +119,6 @@ func catch(c *config, p ...string) error {
 		fmt.Printf("%v was caught!\n", pokemon)
 
 	}
-
 	return nil
 }
 
@@ -125,8 +130,6 @@ func exploreArea(c *config, p ...string) error {
 	if !ok {
 		return nil
 	}
-
-
 	fmt.Println("Exploring pastoria-city-area...")
 	first_param := p[1] 
 	pokemons, err := pokeapi.GetPokemons(c, first_param)
@@ -134,14 +137,10 @@ func exploreArea(c *config, p ...string) error {
 		fmt.Errorf("[Error] fail to get pokemons: %w", err)
 		return err
 	}
-
 	fmt.Println("Found Pokemon:")
 	for _, v := range pokemons {
 		fmt.Printf(" - %s\n", v.Name)
 	}
-
-	
-	
 	return nil
 }
 
