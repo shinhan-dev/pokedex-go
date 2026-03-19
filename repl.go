@@ -66,13 +66,13 @@ func test(c *config, p ...string) error {
 
 }
 
+
 func catch(c *config, p ...string) error {
-	if len(p) == 1 {
-		fmt.Println(" - Usage: catch <pokemon-name> e.g. catch pikachu")
-		return nil
-	}
-	if len(p) > 2 {
-		fmt.Println(" - It takes only one pokemon name.")
+	ok := checkParameter(p, paramStrings{
+		noparam: " - Usage: catch <pokemon-name> e.g. catch pikachu",
+		toomany: " - It takes only one pokemon name.",
+	})
+	if !ok {
 		return nil
 	}
 
@@ -97,17 +97,16 @@ func catch(c *config, p ...string) error {
 }
 
 func exploreArea(c *config, p ...string) error {
-	if len(p) == 1 {
-		fmt.Println(" - Usage: explore <area-name> e.g. explore canalave-city-area")
+	ok := checkParameter(p, paramStrings{
+		noparam: " - Usage: explore <area-name> e.g. explore canalave-city-area",
+		toomany: " - It takes only one area name.",
+	})
+	if !ok {
 		return nil
 	}
-	if len(p) > 2 {
-		fmt.Println(" - It takes only one area name.")
-		return nil
-	}
+
 
 	fmt.Println("Exploring pastoria-city-area...")
-
 	first_param := p[1] 
 	pokemons, err := pokeapi.GetPokemons(c, first_param)
 	if err != nil {
@@ -183,4 +182,22 @@ func commandExit(c *config, p ...string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
+}
+
+type paramStrings struct{
+	noparam	string
+	toomany	string
+}
+func checkParameter(p []string, s paramStrings) bool{
+
+	if len(p) == 1 {
+		fmt.Println(s.noparam)
+		return false
+	}
+	if len(p) > 2 {
+		fmt.Println(s.toomany)
+		return false
+	}
+
+	return true
 }
